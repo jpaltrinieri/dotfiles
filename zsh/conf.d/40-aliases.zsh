@@ -45,3 +45,6 @@ extract() {
     esac
   done
 }
+
+# --- screen ---
+alias screenkill="$DOTFILES/bin/screenkill"   # ask y/n for each screen session

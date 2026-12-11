@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# screenkill: go through your screen sessions one by one, asking y/n to kill each.
+
+mapfile -t sessions < <(screen -ls | awk '/^\t[0-9]+\./ {print $1 "\t" $NF}')
+
+if (( ${#sessions[@]} == 0 )); then
+  echo "No screen sessions."
+  exit 0
+fi
+
+for entry in "${sessions[@]}"; do
+  id=${entry%%$'\t'*}
+  state=${entry##*$'\t'}
+  while true; do
+    read -r -n1 -p "Kill $id $state? [y/n/q] " ans </dev/tty
+    echo
+    case $ans in
+      y|Y) screen -XS "$id" quit && echo "  killed $id"; break ;;
+      n|N) echo "  kept $id"; break ;;
+      q|Q) exit 0 ;;
+    esac
+  done
+done
